@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% block title %}TDEE Calculator{% endblock title %}
+{% block content %}
+    <div class="container">
+        <!-- TDEE Calculator -->
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6 p-4 p-md-5 bg-body-secondary rounded">
+                <h3 class="mb-2 text-center">TDEE Calculator</h3>
+                <p class="text-body-secondary text-center mb-4">Calculate your daily calorie needs.</p>
+                <form method="post">
+                    <!-- Gender -->
+                    <div class="mb-3">
+                        <label class="form-label d-block">Gender</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio"
+                                   class="btn-check"
+                                   id="male"
+                                   name="gender"
+                                   value="male"
+                                   autocomplete="off"
+                                   required>
+                            <label class="btn btn-outline-primary" for="male">Male</label>
+                            <input type="radio"
+                                   class="btn-check"
+                                   id="female"
+                                   name="gender"
+                                   value="female"
+                                   autocomplete="off">
+                            <label class="btn btn-outline-primary" for="female">Female</label>
+                        </div>
+                    </div>
+                    <!-- Height -->
+                    <div class="mb-3">
+                        <label for="height" class="form-label">Height</label>
+                        <div class="input-group input-group-lg">
+                            <input id="height"
+                                   name="height"
+                                   type="number"
+                                   min="1"
+                                   max="300"
+                                   step="0.01"
+                                   class="form-control"
+                                   inputmode="decimal"
+                                   placeholder="e.g. 175"
+                                   required>
+                            <span class="input-group-text">cm</span>
+                        </div>
+                    </div>
+                    <!-- Weight -->
+                    <div class="mb-3">
+                        <label for="weight" class="form-label">Weight</label>
+                        <div class="input-group input-group-lg">
+                            <input id="weight"
+                                   name="weight"
+                                   type="number"
+                                   min="1"
+                                   max="500"
+                                   step="0.01"
+                                   class="form-control"
+                                   inputmode="decimal"
+                                   placeholder="e.g. 70"
+                                   required>
+                            <span class="input-group-text">kg</span>
+                        </div>
+                    </div>
+                    <!-- Age -->
+                    <div class="mb-3">
+                        <label for="age" class="form-label">Age</label>
+                        <div class="input-group input-group-lg">
+                            <input id="age"
+                                   name="age"
+                                   type="number"
+                                   min="20"
+                                   max="120"
+                                   class="form-control"
+                                   placeholder="e.g. 22"
+                                   required>
+                            <span class="input-group-text">years</span>
+                        </div>
+                    </div>
+                    <!-- Activity Level -->
+                    <div class="mb-4">
+                        <label for="activity" class="form-label">Activity Level</label>
+                        <select id="activity"
+                                name="activity"
+                                class="form-select form-select-lg"
+                                required>
+                            <option value="" selected disabled>Select activity level</option>
+                            <option value="sedentary">Sedentary (little or no exercise)</option>
+                            <option value="light">Light (1–3 days/week)</option>
+                            <option value="moderate">Moderate (3–5 days/week)</option>
+                            <option value="active">Active (6–7 days/week)</option>
+                            <option value="very_active">Very Active (intense daily exercise)</option>
+                        </select>
+                    </div>
+                    <!-- Submit -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Calculate TDEE</button>
+                    </div>
+                </form>
+                <!-- Results -->
+                {% if result %}
+                    <div class="alert alert-success mt-4 mb-0" role="alert">
+                        <h5 class="alert-heading text-center">Your Results</h5>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>BMR</span>
+                            <strong>{{ result["bmr"] }} kcal/day</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>TDEE</span>
+                            <strong>{{ result["tdee"] }} kcal/day</strong>
+                        </div>
+                        <hr>
+                        <h6 class="mb-3">Daily Calorie Targets</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Weight loss (-15%)</span>
+                            <strong>{{ (result["tdee"] * 0.85) | round | int }} kcal</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Maintenance</span>
+                            <strong>{{ result["tdee"] }} kcal</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Weight gain (+10%)</span>
+                            <strong>{{ (result["tdee"] * 1.10) | round | int }} kcal</strong>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <!-- Information Section -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-9">
+                <h3 class="mb-3">Understanding TDEE</h3>
+                <p class="text-body-secondary">
+                    Total Daily Energy Expenditure (TDEE) is the estimated
+                    number of calories your body burns throughout the day.
+                    It includes your metabolism, physical activity,
+                    exercise and digestion.
+                </p>
+                <!-- BMR and TDEE -->
+                <div class="row g-3 my-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">BMR</h5>
+                                <p class="card-text text-body-secondary">
+                                    Basal Metabolic Rate is the energy your
+                                    body needs to maintain essential functions
+                                    while at rest.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">TDEE</h5>
+                                <p class="card-text text-body-secondary">
+                                    Total Daily Energy Expenditure includes
+                                    your BMR and the additional energy used
+                                    throughout your daily activities.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Activity Levels -->
+                <h4 class="mb-3">Activity Levels Explained</h4>
+                <p class="text-body-secondary">
+                    Your activity level affects how many calories you burn.
+                    Choose the category that best describes your typical week.
+                </p>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-body-secondary">
+                            <tr>
+                                <th>Activity</th>
+                                <th>Description</th>
+                                <th>Multiplier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sedentary</td>
+                                <td>Little or no exercise</td>
+                                <td>1.2</td>
+                            </tr>
+                            <tr>
+                                <td>Light</td>
+                                <td>Light exercise 1–3 days/week</td>
+                                <td>1.375</td>
+                            </tr>
+                            <tr>
+                                <td>Moderate</td>
+                                <td>Moderate exercise 3–5 days/week</td>
+                                <td>1.55</td>
+                            </tr>
+                            <tr>
+                                <td>Active</td>
+                                <td>Hard exercise 6–7 days/week</td>
+                                <td>1.725</td>
+                            </tr>
+                            <tr>
+                                <td>Very Active</td>
+                                <td>Intense training or physically demanding lifestyle</td>
+                                <td>1.9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Calorie Goals -->
+                <h4 class="mb-3">Understanding Your Calorie Goals</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Weight Loss</h5>
+                                <p class="text-body-secondary">
+                                    Consume fewer calories than your body
+                                    expends to create an energy deficit.
+                                </p>
+                                <span class="badge text-bg-primary">Calorie deficit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Maintenance</h5>
+                                <p class="text-body-secondary">
+                                    Consume approximately the same amount
+                                    of calories that your body burns.
+                                </p>
+                                <span class="badge text-bg-success">Calorie balance</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Weight Gain</h5>
+                                <p class="text-body-secondary">
+                                    Consume more calories than your body
+                                    expends to create an energy surplus.
+                                </p>
+                                <span class="badge text-bg-warning">Calorie surplus</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Recommendations -->
+                <h4 class="mb-3">Healthy Lifestyle Recommendations</h4>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6>1. Eat a balanced diet</h6>
+                            <p class="text-body-secondary mb-0">
+                                Include vegetables, fruits, whole grains,
+                                protein sources and healthy fats in your diet.
+                            </p>
+                        </div>
+                        <hr>
+                        <div class="mb-3">
+                            <h6>2. Stay physically active</h6>
+                            <p class="text-body-secondary mb-0">
+                                Combine regular physical activity with
+                                strength training and everyday movement.
+                            </p>
+                        </div>
+                        <hr>
+                        <div class="mb-3">
+                            <h6>3. Get enough sleep</h6>
+                            <p class="text-body-secondary mb-0">
+                                Maintain a consistent sleep schedule and
+                                allow your body enough time to recover.
+                            </p>
+                        </div>
+                        <hr>
+                        <div class="mb-3">
+                            <h6>4. Stay hydrated</h6>
+                            <p class="text-body-secondary mb-0">
+                                Drink water regularly throughout the day.
+                                Your needs depend on activity, climate
+                                and individual circumstances.
+                            </p>
+                        </div>
+                        <hr>
+                        <div>
+                            <h6>5. Track your progress</h6>
+                            <p class="text-body-secondary mb-0">
+                                Monitor long-term trends rather than
+                                focusing on daily weight fluctuations.
+                                Reassess your calorie needs as your
+                                weight and activity change.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <!-- FAQ -->
+                <h4 class="mb-3">Frequently Asked Questions</h4>
+                <div class="accordion mb-4" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#faqOne">What is the difference between BMR and TDEE?</button>
+                        </h2>
+                        <div id="faqOne"
+                             class="accordion-collapse collapse show"
+                             data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                BMR estimates the energy your body uses
+                                at rest. TDEE estimates your total daily
+                                energy expenditure, including physical
+                                activity and other energy-consuming processes.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#faqTwo">Is TDEE an exact measurement?</button>
+                        </h2>
+                        <div id="faqTwo"
+                             class="accordion-collapse collapse"
+                             data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                No. TDEE calculators provide estimates.
+                                Actual energy expenditure varies depending
+                                on metabolism, body composition, daily
+                                movement and other individual factors.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#faqThree">Should I recalculate my TDEE?</button>
+                        </h2>
+                        <div id="faqThree"
+                             class="accordion-collapse collapse"
+                             data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes. Consider recalculating when your
+                                body weight, activity level or lifestyle
+                                changes significantly.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#faqFour">Can I eat below my BMR?</button>
+                        </h2>
+                        <div id="faqFour"
+                             class="accordion-collapse collapse"
+                             data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                BMR is not a strict minimum calorie
+                                intake threshold. However, aggressive
+                                calorie restriction can make it difficult
+                                to meet nutritional needs. Choose an
+                                appropriate target based on your
+                                individual circumstances.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Disclaimer -->
+                <div class="alert alert-warning" role="alert">
+                    <h6 class="alert-heading">Disclaimer</h6>
+                    <p class="mb-0">
+                        This calculator provides estimated calorie
+                        requirements for educational purposes only.
+                        It is not a substitute for individualized
+                        medical or nutritional advice.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
